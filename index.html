@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="すっきりん">
+<title>すっきりん</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--pink:#f7a8b8;--pink-d:#e56b8c;--cream:#fff9f2;--ink:#5b4750;--sub:#9a7d88;--green:#7fb069;--line:#f3dbe2;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#fff5f7,var(--cream) 55%);color:var(--ink);padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+.wrap{max-width:560px;margin:0 auto}
+header{text-align:center;margin:6px 0 18px}
+h1{margin:0;font-size:34px;letter-spacing:.04em}
+.sub{color:var(--sub);font-size:13px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 6px 20px rgba(229,107,140,.08)}
+.big{display:block;width:100%;border:0;border-radius:999px;padding:22px 16px;font-size:28px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-d));box-shadow:0 10px 24px rgba(229,107,140,.35);cursor:pointer}
+.big:active{transform:scale(.98)}
+.hint{text-align:center;color:var(--sub);font-size:12px;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--pink-d)}
+.stat span{font-size:11px;color:var(--sub)}
+h2{font-size:17px;margin:0 0 12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-size:17px}
+.nav{border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;font-size:17px;color:var(--pink-d);cursor:pointer}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.week{font-size:11px;color:var(--sub);margin-bottom:4px}
+.day{border:0;background:transparent;border-radius:14px;min-height:56px;padding:5px 1px 3px;font:inherit;color:var(--ink);cursor:pointer}
+.day.other{opacity:.32}.day.today{outline:2px solid var(--pink)}.day.sel{background:#ffeef3}
+.day .num{font-size:14px;font-weight:600}
+.flowers{min-height:16px;display:flex;justify-content:center;align-items:center;gap:1px;font-size:11px;color:var(--pink-d);font-weight:700}
+.flower{width:15px;height:15px;flex:none}
+.rec{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rec:first-of-type{border-top:0}
+.rec img{width:64px;height:64px;object-fit:cover;border-radius:14px;flex:none}
+.rec .time{font-weight:800}.rec .comment{font-size:14px;white-space:pre-wrap;word-break:break-word;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:11px;background:#eef7ea;color:#4d7c3a;border-radius:999px;padding:3px 9px}
+.grow{flex:1;min-width:0}
+.btn{border:1px solid var(--line);background:#fff;color:var(--pink-d);border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--pink-d);border-color:var(--pink-d);color:#fff}
+.btn.danger{color:#c0392b}.btn.block{width:100%;margin-top:10px}
+.empty{color:var(--sub);text-align:center;padding:14px 0;font-size:14px}
+label.lab{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=datetime-local],textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.cands{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;cursor:pointer;color:var(--ink)}
+.chip.on{background:#ffeef3;border-color:var(--pink);color:var(--pink-d);font-weight:700}
+.note{font-size:12px;color:var(--sub);line-height:1.7}
+.overlay{position:fixed;inset:0;background:rgba(91,71,80,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h2{font-size:20px}
+.row{display:flex;gap:10px;margin-top:18px}.row .btn{flex:1;padding:13px}
+#photoPreview{width:100%;max-height:240px;object-fit:cover;border-radius:16px;display:none;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:11px 20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🌸 すっきりん</h1><div class="sub">お通じがあったら、ポンと押すだけ</div></header>
+
+<section class="card">
+<button class="big" id="bigBtn" type="button">すっきりん！</button>
+<div class="hint">押した瞬間に、このiPhoneの中へ自動で保存されます</div>
+</section>
+
+<section class="card stats">
+<div class="stat"><b id="todayCount">0回</b><span>きょう</span></div>
+<div class="stat"><b id="lastInfo">—</b><span>さいごの記録</span></div>
+<div class="stat"><b id="weekCount">0回</b><span>この7日間</span></div>
+</section>
+
+<section class="card">
+<div class="cal-head">
+<button class="nav" id="prevMonth" type="button" aria-label="前の月">‹</button>
+<b id="calTitle"></b>
+<button class="nav" id="nextMonth" type="button" aria-label="次の月">›</button>
+</div>
+<div class="week"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+<div class="grid" id="calGrid"></div>
+</section>
+
+<section class="card">
+<h2 id="dayTitle"></h2>
+<div id="recordList"></div>
+<button class="btn block" id="manualAdd" type="button">＋ 日時を指定して追加</button>
+</section>
+
+<section class="card">
+<h2>⚙️ ボタンの名前</h2>
+<input type="text" id="buttonNameInput" maxlength="12" placeholder="すっきりん！">
+<div class="cands" id="nameCands"></div>
+<button class="btn primary block" id="saveName" type="button">この名前にする</button>
+</section>
+
+<section class="card">
+<h2>💾 バックアップ</h2>
+<p class="note">記録・コメント・状態タグ・写真・ボタン名を、1つのJSONファイルに書き出します。写真もファイルの中に入っています。保存先は、開いた共有シートで「ファイルに保存」などを選べます。</p>
+<button class="btn primary block" id="exportBtn" type="button">書き出し（バックアップ）</button>
+<label class="btn block" for="importFile" style="text-align:center">読み込み（復元）</label>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<p class="note">データはこのiPhoneの中だけに保存され、サーバーには送られません。機種変更や、Safariのデータを消す前に、ときどき書き出しておくと安心です。</p>
+</section>
+</div>
+
+<div class="overlay" id="overlay">
+<div class="sheet" role="dialog" aria-modal="true">
+<h2 id="editorTitle">記録</h2>
+<p class="note" id="editorNote"></p>
+<label class="lab" for="editDateTime">日時</label>
+<input type="datetime-local" id="editDateTime">
+<label class="lab">状態（いくつでもOK）</label>
+<div class="cands" id="tagCands"></div>
+<label class="lab" for="editComment">コメント</label>
+<textarea id="editComment" placeholder="例：朝ごはんのあと、すっきり"></textarea>
+<label class="lab">写真</label>
+<img id="photoPreview" alt="記録の写真">
+<label class="btn block" for="photoInput" style="text-align:center">写真を選ぶ</label>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<button class="btn block danger" id="removePhoto" type="button" style="display:none">写真を外す</button>
+<div class="row">
+<button class="btn danger" id="deleteRec" type="button">削除</button>
+<button class="btn" id="closeEditor" type="button">閉じる</button>
+<button class="btn primary" id="saveRec" type="button">保存</button>
+</div>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TAG_OPTIONS=["すっきり","ふつう","かため","やわらかめ","すくなめ","おおめ"];
+const NAME_CANDS=["すっきりん！","すっきり！","出た！","ぽん！","あった！","やった！"];
+let records=[],buttonName="すっきりん！";
+let selectedDate=dayKey(new Date());
+let calCursor=new Date();calCursor.setDate(1);
+let editing=null,editingPhoto=null,editingTags=new Set();
+
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
+/* ---- IndexedDB（iPhone内保存） ---- */
+let dbPromise=null;
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open("sukkirin-db",1);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains("records"))db.createObjectStore("records",{keyPath:"id"});
+      if(!db.objectStoreNames.contains("settings"))db.createObjectStore("settings",{keyPath:"key"});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return dbPromise;
+}
+async function tx(store,mode,fn){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const t=db.transaction(store,mode);
+    const req=fn(t.objectStore(store));
+    t.oncomplete=()=>resolve(req?req.result:undefined);
+    t.onerror=()=>reject(t.error);
+    t.onabort=()=>reject(t.error);
+  });
+}
+const dbAll=()=>tx("records","readonly",s=>s.getAll());
+const dbPut=r=>tx("records","readwrite",s=>s.put(r));
+const dbDelete=id=>tx("records","readwrite",s=>s.delete(id));
+const dbClear=()=>tx("records","readwrite",s=>s.clear());
+const dbGetSetting=async k=>{const v=await tx("settings","readonly",s=>s.get(k));return v?v.value:undefined};
+const dbSetSetting=(k,value)=>tx("settings","readwrite",s=>s.put({key:k,value}));
+async function loadAll(){
+  records=(await dbAll()||[]).sort((a,b)=>b.ts-a.ts);
+  buttonName=(await dbGetSetting("buttonName"))||"すっきりん！";
+}
+/* ---- 表示 ---- */
+function flowerSVG(){
+  let petals="";
+  for(let i=0;i<5;i++){
+    const a=(Math.PI*2*i/5)-Math.PI/2;
+    petals+='<circle cx="'+(10+5.2*Math.cos(a)).toFixed(1)+'" cy="'+(10+5.2*Math.sin(a)).toFixed(1)+'" r="4.4" fill="#f7a8b8"/>';
+  }
+  return '<svg class="flower" viewBox="0 0 20 20" aria-hidden="true">'+petals+'<circle cx="10" cy="10" r="3.1" fill="#ffd93d"/></svg>';
+}
+function flowersHTML(n){
+  if(!n)return "";
+  let h="";
+  for(let i=0;i<Math.min(n,3);i++)h+=flowerSVG();
+  if(n>3)h+="<span>+</span>";
+  return h;
+}
+function countsByDay(){
+  const m={};
+  for(const r of records){const k=dayKey(new Date(r.ts));m[k]=(m[k]||0)+1}
+  return m;
+}
+function renderStats(){
+  const today=dayKey(new Date());
+  $("todayCount").textContent=records.filter(r=>dayKey(new Date(r.ts))===today).length+"回";
+  const weekAgo=Date.now()-7*24*3600*1000;
+  $("weekCount").textContent=records.filter(r=>r.ts>=weekAgo).length+"回";
+  if(!records.length){$("lastInfo").textContent="—";return}
+  const last=new Date(records[0].ts),k=dayKey(last);
+  const y=new Date();y.setDate(y.getDate()-1);
+  const hm=String(last.getHours()).padStart(2,"0")+":"+String(last.getMinutes()).padStart(2,"0");
+  if(k===today)$("lastInfo").textContent="今日 "+hm;
+  else if(k===dayKey(y))$("lastInfo").textContent="昨日 "+hm;
+  else{
+    const days=Math.floor((new Date(today)-new Date(k))/86400000);
+    $("lastInfo").textContent=days+"日前";
+  }
+}
+function renderCalendar(){
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $("calTitle").textContent=y+"年"+(m+1)+"月";
+  const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+  const counts=countsByDay(),today=dayKey(new Date());
+  let h="";
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const k=dayKey(d);
+    const cls=["day",d.getMonth()!==m?"other":"",k===today?"today":"",k===selectedDate?"sel":""].join(" ");
+    h+='<button type="button" class="'+cls+'" data-date="'+k+'" aria-label="'+k+' 記録'+(counts[k]||0)+'回"><div class="num">'+d.getDate()+'</div><div class="flowers">'+flowersHTML(counts[k]||0)+"</div></button>";
+  }
+  $("calGrid").innerHTML=h;
+  $("calGrid").querySelectorAll(".day").forEach(el=>el.addEventListener("click",()=>{
+    selectedDate=el.dataset.date;renderCalendar();renderList();
+  }));
+}
+function renderList(){
+  const d=new Date(selectedDate+"T00:00:00");
+  const wd="日月火水木金土"[d.getDay()];
+  $("dayTitle").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+wd+"）の記録";
+  const list=records.filter(r=>dayKey(new Date(r.ts))===selectedDate)
+    .sort((a,b)=>a.ts-b.ts);
+  if(!list.length){
+    $("recordList").innerHTML='<div class="empty">この日はまだ記録がありません🌱</div>';
+    return;
+  }
+  $("recordList").innerHTML=list.map(r=>{
+    const t=new Date(r.ts);
+    const hm=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
+    const tags=(r.tags||[]).map(x=>'<span class="tag">'+esc(x)+"</span>").join("");
+    return '<div class="rec">'
+      +(r.photo?'<img src="'+r.photo+'" alt="記録の写真">':"")
+      +'<div class="grow"><div class="time">'+hm+" 🌸</div>"
+      +(tags?'<div class="tags">'+tags+"</div>":"")
+      +(r.comment?'<div class="comment">'+esc(r.comment)+"</div>":"")
+      +'</div><button type="button" class="btn" data-edit="'+esc(r.id)+'">編集</button></div>';
+  }).join("");
+  $("recordList").querySelectorAll("[data-edit]").forEach(el=>
+    el.addEventListener("click",()=>openEditor(records.find(r=>r.id===el.dataset.edit))));
+}
+function renderName(){
+  $("bigBtn").textContent=buttonName;
+  $("buttonNameInput").value=buttonName;
+  $("nameCands").innerHTML=NAME_CANDS.map(n=>
+    '<button type="button" class="chip'+(n===buttonName?" on":"")+'" data-name="'+esc(n)+'">'+esc(n)+"</button>").join("");
+  $("nameCands").querySelectorAll("[data-name]").forEach(el=>
+    el.addEventListener("click",()=>{$("buttonNameInput").value=el.dataset.name}));
+}
+function renderAll(){renderStats();renderCalendar();renderList();renderName()}
+/* ---- 編集シート ---- */
+function toLocalInput(ts){
+  const d=new Date(ts),p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+function renderTagChips(){
+  $("tagCands").innerHTML=TAG_OPTIONS.map(t=>
+    '<button type="button" class="chip'+(editingTags.has(t)?" on":"")+'" data-tag="'+esc(t)+'">'+esc(t)+"</button>").join("");
+  $("tagCands").querySelectorAll("[data-tag]").forEach(el=>el.addEventListener("click",()=>{
+    const t=el.dataset.tag;
+    editingTags.has(t)?editingTags.delete(t):editingTags.add(t);
+    renderTagChips();
+  }));
+}
+function renderPhoto(){
+  const img=$("photoPreview");
+  if(editingPhoto){img.src=editingPhoto;img.style.display="block";$("removePhoto").style.display="block"}
+  else{img.removeAttribute("src");img.style.display="none";$("removePhoto").style.display="none"}
+}
+function openEditor(rec,isNew){
+  editing=rec;
+  editingPhoto=rec.photo||null;
+  editingTags=new Set(rec.tags||[]);
+  $("editorTitle").textContent=isNew?"🌸 記録したよ":"記録の編集";
+  $("editorNote").textContent=isNew
+    ?"もう保存済みです。コメントや写真を足したければどうぞ。そのまま閉じてもOKです。"
+    :"日時・コメント・写真を直せます。";
+  $("editDateTime").value=toLocalInput(rec.ts);
+  $("editComment").value=rec.comment||"";
+  $("deleteRec").style.display=isNew?"none":"block";
+  renderTagChips();renderPhoto();
+  $("overlay").classList.add("open");
+}
+function closeEditor(){$("overlay").classList.remove("open");editing=null}
+async function saveEditor(){
+  if(!editing)return;
+  const ts=new Date($("editDateTime").value).getTime();
+  if(!ts){toast("日時を入れてね");return}
+  editing.ts=ts;
+  editing.comment=$("editComment").value.trim();
+  editing.tags=[...editingTags];
+  editing.photo=editingPhoto;
+  await dbPut(editing);
+  selectedDate=dayKey(new Date(ts));
+  calCursor=new Date(ts);calCursor.setDate(1);
+  await loadAll();renderAll();closeEditor();
+  toast("保存したよ🌸");
+}
+function resizePhoto(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const max=1280,scale=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      resolve(c.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror=reject;img.src=url;
+  });
+}
+
+/* ---- 操作 ---- */
+$("bigBtn").addEventListener("click",async()=>{
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    ts:Date.now(),comment:"",tags:[],photo:null};
+  await dbPut(rec);
+  selectedDate=dayKey(new Date());
+  calCursor=new Date();calCursor.setDate(1);
+  await loadAll();renderAll();
+  toast("花が咲いたよ🌸");
+  openEditor(records.find(r=>r.id===rec.id)||rec,true);
+});
+$("manualAdd").addEventListener("click",()=>{
+  const base=new Date(selectedDate+"T12:00:00");
+  if(dayKey(new Date())===selectedDate)base.setTime(Date.now());
+  openEditor({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    ts:base.getTime(),comment:"",tags:[],photo:null},false);
+  $("editorTitle").textContent="記録を追加";
+  $("editorNote").textContent="「保存」を押すと記録されます。";
+  $("deleteRec").style.display="none";
+});
+$("saveRec").addEventListener("click",saveEditor);
+$("closeEditor").addEventListener("click",closeEditor);
+$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeEditor()});
+$("deleteRec").addEventListener("click",async()=>{
+  if(!editing||!confirm("この記録を削除しますか？"))return;
+  await dbDelete(editing.id);
+  await loadAll();renderAll();closeEditor();
+  toast("削除したよ");
+});
+$("photoInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  try{editingPhoto=await resizePhoto(f);renderPhoto()}
+  catch(_){toast("写真を読み込めなかったよ")}
+});
+$("removePhoto").addEventListener("click",()=>{editingPhoto=null;renderPhoto()});
+$("prevMonth").addEventListener("click",()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCalendar()});
+$("nextMonth").addEventListener("click",()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCalendar()});
+$("saveName").addEventListener("click",async()=>{
+  const name=$("buttonNameInput").value.trim().slice(0,12);
+  if(!name){toast("名前を入れてね");return}
+  buttonName=name;
+  await dbSetSetting("buttonName",name);
+  renderName();toast("ボタン名を変えたよ🌸");
+});
+/* ---- バックアップ ---- */
+$("exportBtn").addEventListener("click",async()=>{
+  const data={app:"すっきりん",version:1,exportedAt:new Date().toISOString(),
+    buttonName,records};
+  const name="sukkirin-"+dayKey(new Date())+".json";
+  const file=new File([JSON.stringify(data)],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"すっきりん バックアップ"});return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(file);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("書き出したよ💾");
+});
+$("importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    const list=Array.isArray(data)?data:data.records;
+    if(!Array.isArray(list))throw new Error("bad format");
+    const clean=list.filter(r=>r&&r.id&&Number.isFinite(r.ts)).map(r=>({
+      id:String(r.id),ts:r.ts,comment:String(r.comment||""),
+      tags:Array.isArray(r.tags)?r.tags.map(String):[],
+      photo:typeof r.photo==="string"?r.photo:null}));
+    if(!confirm(clean.length+"件の記録を読み込みます。いまの記録は置き換わります。よろしいですか？"))return;
+    await dbClear();
+    for(const r of clean)await dbPut(r);
+    if(data&&typeof data.buttonName==="string"&&data.buttonName){
+      buttonName=data.buttonName.slice(0,12);
+      await dbSetSetting("buttonName",buttonName);
+    }
+    await loadAll();renderAll();
+    toast("読み込んだよ🌸");
+  }catch(_){toast("このファイルは読み込めなかったよ")}
+});
+
+/* ---- 起動 ---- */
+(async()=>{
+  try{await loadAll()}catch(_){toast("保存データを読み込めなかったよ")}
+  renderAll();
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
